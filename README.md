@@ -4,7 +4,7 @@
 An OrcaSlicer plugin that reads SpoolMan inventory and creates or maintains OrcaSlicer filament presets.
 
 > [!CAUTION]
-> This is a development prerelease tested on **OrcaSlicer 2.5.0-dev**. Compatibility with other OrcaSlicer versions has not yet been fully verified. The plugin can create and update OrcaSlicer filament presets.
+> This is a development prerelease tested on **OrcaSlicer 2.6.0-dev**. Compatibility with other OrcaSlicer versions has not yet been fully verified. The plugin can create and update OrcaSlicer filament presets.
 
 **!! You should create a full backup of your OrcaSlicer profile before testing imports, synchronization, cleanup, or restoration !!**
 
