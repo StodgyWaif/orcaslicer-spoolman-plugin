@@ -1,0 +1,48 @@
+name: Validate SpoolMan Importer
+
+on:
+  push:
+    branches: [main, "feature/**", "fix/**", "develop"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify plugin file exists
+        run: test -f spoolman_plugin_win_x86_64.py
+      - name: Check Python syntax
+        run: python -m py_compile spoolman_plugin_win_x86_64.py
+      - name: Check version declaration
+        run: |
+          python - <<'PYCODE'
+          import ast
+          from pathlib import Path
+          source = Path('spoolman_plugin_win_x86_64.py').read_text(encoding='utf-8')
+          tree = ast.parse(source)
+          versions = [node.value.value for node in tree.body
+                      if isinstance(node, ast.Assign)
+                      and any(isinstance(t, ast.Name) and t.id == 'PLUGIN_VERSION' for t in node.targets)
+                      and isinstance(node.value, ast.Constant)
+                      and isinstance(node.value.value, str)]
+          assert len(versions) == 1 and versions[0], 'Missing PLUGIN_VERSION'
+          print('Plugin version:', versions[0])
+          PYCODE
+      - name: Upload development test artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: spoolman-importer-development-${{ github.run_number }}
+          path: spoolman_plugin_win_x86_64.py
+          if-no-files-found: error
+          retention-days: 14
