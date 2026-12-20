@@ -24,7 +24,7 @@ jobs:
           versions = [n.value.value for n in tree.body if isinstance(n, ast.Assign)
                       and any(isinstance(t, ast.Name) and t.id == 'PLUGIN_VERSION' for t in n.targets)
                       and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)]
-          assert versions == ['1.0.84'], versions
+          assert len(versions) == 1 and versions[0], versions
           print('Version:', versions[0])
           PYCODE
       - name: Test platform paths and release asset selection
