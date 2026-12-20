@@ -2,7 +2,7 @@
 
 ## Tested Environment
 
-This plugin was tested on **OrcaSlicer 2.5.0-dev**. Other OrcaSlicer builds may work, but should be treated as unverified until reported by testers.
+This plugin was tested on **OrcaSlicer 2.6.0-dev**. Other OrcaSlicer builds may work, but should be treated as unverified until reported by testers.
 
 ## Cloud Installation
 The recommended installation method is via the Orca Cloud plugin subscription.
@@ -16,19 +16,25 @@ https://www.orcaslicer.com/download/
 
 1. Open the repository's [Releases page](https://github.com/StodgyWaif/orcaslicer-spoolman-plugin/releases).
 2. Expand **Assets** for the desired release.
-3. Download `spoolman_plugin_win_x86_64.py`.
+3. Download `spoolman_plugin_any.py`.
 4. Open OrcaSlicer.
 5. Open the **Plugins** window.
 6. Select **Install local plugin**.
-7. Choose the downloaded `spoolman_plugin_win_x86_64.py`.
+7. Choose the downloaded `spoolman_plugin_any.py`.
 8. Refresh the plugin list or fully restart OrcaSlicer.
 9. Confirm **SpoolMan Importer** appears and reports the expected version.
 
 The installation file should retain the name:
 
 ```text
-spoolman_plugin_win_x86_64.py
+spoolman_plugin_any.py
 ```
+
+### Linux Flatpak note
+- The expected OrcaSlicer configuration directory for Flathub installations is
+  ~/.var/app/com.orcaslicer.OrcaSlicer/config/OrcaSlicer
+- SpoolMan Importer stores its settings and index in the spoolman_importer
+  subdirectory of the active OrcaSlicer configuration directory.
 
 ## First-Run Checklist
 
@@ -46,7 +52,7 @@ spoolman_plugin_win_x86_64.py
 
 1. Open **Settings > Advanced: Index and Folder Maintenance**.
 2. Create and validate a full backup.
-3. Preserve the currently installed `spoolman_plugin_win_x86_64.py` separately.
+3. Preserve the currently installed `spoolman_plugin_any.py` separately.
 4. Download the new release asset.
 5. Replace or reinstall the plugin through OrcaSlicer's Plugins window.
 6. Fully close and restart OrcaSlicer.
@@ -55,6 +61,14 @@ spoolman_plugin_win_x86_64.py
 9. Run **Preview SpoolMan Changes** before applying bulk updates.
 
 Existing settings and index data should be normalized automatically, but keep the previous working plugin file until testing is complete.
+
+### Upgrade from Windows-only filename
+- Back up OrcaSlicer settings and filament presets before upgrading.
+- Installing spoolman_plugin_any.py locally may create a second plugin entry
+  alongside spoolman_plugin_win_x86_64.py. Disable the old entry and activate
+  the new one. Do not enable both simultaneously.
+- Verify the saved SpoolMan URL, inventory, and managed profiles before
+  uninstalling the old entry. Do not delete persistent settings or index files.
 
 ## Uninstalling
 
@@ -72,7 +86,7 @@ Review these items separately if a complete cleanup is required.
 
 ### Local Installation
 
-Installed manually from `spoolman_plugin_win_x86_64.py`. GitHub release notifications can be used to identify newer versions.
+Installed manually from `spoolman_plugin_any.py`. GitHub release notifications can be used to identify newer versions.
 
 ### Plugin Hub Installation
 
