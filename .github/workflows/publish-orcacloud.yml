@@ -3,12 +3,6 @@ name: Publish to OrcaCloud
 on:
   release:
     types: [published]
-  workflow_dispatch:
-    inputs:
-      release_tag:
-        description: 'Existing published GitHub release tag (for example v1.0.84)'
-        required: true
-        type: string
 
 permissions:
   id-token: write
@@ -16,10 +10,10 @@ permissions:
 
 env:
   PLUGIN_FILES: 'spoolman_plugin_any.py'
-  RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+  RELEASE_TAG: ${{ github.event.release.tag_name }}
 
 concurrency:
-  group: orcacloud-publish-${{ github.event.release.tag_name || inputs.release_tag }}
+  group: orcacloud-publish-${{ github.event.release.tag_name }}
   cancel-in-progress: false
 
 jobs:
