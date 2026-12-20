@@ -4,7 +4,7 @@
 # name = "SpoolMan Importer"
 # description = "Import filament presets from SpoolMan"
 # author = ""
-# version = "1.0.83.3"
+# version = "1.0.84"
 # ///
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ GITHUB_RELEASES_API = "/repos/" + GITHUB_OWNER + "/" + GITHUB_REPOSITORY + "/rel
 ORCASLICER_PLUGIN_HUB_URL = "https://cloud.orcaslicer.com"
 UPDATE_CHECK_TIMEOUT_SECONDS = 10
 
-PLUGIN_VERSION = "1.0.83.3"
+PLUGIN_VERSION = "1.0.84"
 
 
 def safe_nested_attribute(root, *names):
@@ -236,34 +236,33 @@ def plugin_environment_information():
 
 
 def default_orca_config_dir():
+    """Find Orca's config directory for the running installation."""
+    appdata = str(os.environ.get("APPDATA", "") or "").strip()
+    if platform.system() == "Windows":
+        if appdata:
+            return Path(appdata) / "OrcaSlicer"
+        # Preserve the existing Windows fallback.
+        return Path.home() / "AppData" / "Roaming" / "OrcaSlicer"
 
-    appdata_path = str(
-        os.environ.get(
-            "APPDATA",
-            ""
-        )
-        or ""
-    ).strip()
+    # Installed plugins normally live below <config>/orca_plugins/.
+    for parent in PLUGIN_DIR.parents:
+        if parent.name == "orca_plugins":
+            return parent.parent
 
-    if appdata_path:
+    system = platform.system()
+    if system == "Darwin":
+        return Path.home() / "Library" / "Application Support" / "OrcaSlicer"
 
-        return (
-            Path(
-                appdata_path
-            )
-            /
-            "OrcaSlicer"
-        )
-
-    return (
-        Path.home()
-        /
-        "AppData"
-        /
-        "Roaming"
-        /
-        "OrcaSlicer"
-    )
+    xdg = str(os.environ.get("XDG_CONFIG_HOME", "") or "").strip()
+    if xdg:
+        return Path(xdg) / "OrcaSlicer"
+    # If the plugin was loaded outside its installed location, prefer
+    # an existing Flatpak configuration over the native Linux default.
+    flatpak = Path.home() / ".var" / "app" / "com.orcaslicer.OrcaSlicer" / "config" / "OrcaSlicer"
+    native = Path.home() / ".config" / "OrcaSlicer"
+    if flatpak.is_dir() and not native.is_dir():
+        return flatpak
+    return native
 
 
 def default_orca_user_dir():
@@ -12234,18 +12233,16 @@ def github_release_asset_url(release):
     assets = release.get("assets", []) if isinstance(release, dict) else []
     if not isinstance(assets, list):
         return ""
-    preferred = None
-    for asset in assets:
-        if not isinstance(asset, dict):
-            continue
-        name = str(asset.get("name", "") or "")
-        if name == "spoolman_plugin_win_x86_64.py":
-            return str(asset.get("browser_download_url", "") or "")
-        if name == "spoolman_plugin.py":
-            preferred = str(asset.get("browser_download_url", "") or "")
-        if name.startswith("spoolman_plugin_v") and name.endswith(".py"):
-            preferred = str(asset.get("browser_download_url", "") or "")
-    return preferred or ""
+    names = ("spoolman_plugin_any.py", "spoolman_plugin_win_x86_64.py", "spoolman_plugin.py")
+    by_name = {str(a.get("name", "")): str(a.get("browser_download_url", "") or "")
+               for a in assets if isinstance(a, dict)}
+    for name in names:
+        if by_name.get(name):
+            return by_name[name]
+    for name, url in by_name.items():
+        if name.startswith("spoolman_plugin_v") and name.endswith(".py") and url:
+            return url
+    return ""
 
 
 def check_for_plugin_updates(channel=None):
@@ -19286,9 +19283,11 @@ Nothing queued.
 <div
     class="spoolman-connection-note"
     style="margin-top:6px;">
-    Include http:// or https:// and the server port
-    when required. Browser paths, query text, fragments,
-    trailing slashes, and a pasted spool API endpoint
+    SpoolMan normally uses port 7912. For a direct connection,
+    include it in the URL, for example http://192.168.1.100:7912.
+    If using a reverse proxy, enter its configured address instead.
+    Include http:// or https://. Browser paths, query text,
+    fragments, trailing slashes, and a pasted spool API endpoint
     are cleaned automatically.
 </div>
 
