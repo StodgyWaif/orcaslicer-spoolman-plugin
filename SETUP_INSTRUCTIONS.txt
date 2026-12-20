@@ -1,0 +1,23 @@
+SpoolMan Importer - Support link setup
+
+1. On GitHub Desktop, update main (Fetch/Pull), then create a new branch:
+   docs/add-support-links
+2. Extract this ZIP (rename .zip.txt to .zip).
+3. Copy FUNDING.yml to .github/FUNDING.yml in your repository.
+4. Open README.md in your editor and append the content of README_SUPPORT_SECTION.md
+   near the bottom, before any existing footer/license if appropriate.
+   Do not replace your README with the snippet.
+5. Commit: Add Buy Me a Coffee support links
+6. Push, create a pull request to main, review, and merge after checks pass.
+7. Confirm GitHub shows a Sponsor button and the README link opens Buy Me a Coffee.
+8. Do not publish v1.0.84 until this is merged.
+
+Tracking notes
+- The GitHub Sponsor button uses the standard Buy Me a Coffee URL.
+- The README link uses UTM values: source=github, medium=readme,
+  campaign=spoolman_importer.
+- Google Analytics may show visits by campaign if Buy Me a Coffee preserves
+  those parameters and the analytics integration records them.
+- This does not establish which completed donation came from the project.
+- Check Analytics > Reports > Acquisition > Traffic acquisition for session
+  source/medium and campaign. Allow reporting time; test without donating.
