@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.84
+- Added platform-aware OrcaSlicer configuration directory discovery for
+  Windows, Linux, Linux Flatpak, and macOS.
+- Changed distribution filename to spoolman_plugin_any.py for universal
+  OrcaCloud platform targeting.
+- Updated GitHub release-asset selection to prefer the universal plugin while
+  retaining recognition of older Windows release assets.
+- Added a SpoolMan connection hint explaining default port 7912 and reverse
+  proxy configurations.
+- Added automated platform-path and release-asset checks.
+- Added manually triggered draft GitHub Release preparation; public publication
+  remains a separate approval step that triggers OrcaCloud publishing.
+- Verified local installation on Windows 11 and Ubuntu Desktop 26.04 with
+  OrcaSlicer 2.5.4 Flatpak. macOS and Plugin Hub Linux installation are pending.
+
 ## 1.0.75
 
 Development prerelease for external testing.
