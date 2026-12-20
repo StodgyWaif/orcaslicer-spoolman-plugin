@@ -20,7 +20,8 @@ jobs:
         run: |
           gh release download "$GITHUB_REF_NAME" \
             --pattern "$PLUGIN_FILES" \
-            --dir "."
+            --dir "." \
+            --clobber
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish release to OrcaCloud
