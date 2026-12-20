@@ -4,9 +4,17 @@
 An OrcaSlicer plugin that reads SpoolMan inventory and creates or maintains OrcaSlicer filament presets.
 
 > [!CAUTION]
-> This is a development prerelease tested on **OrcaSlicer 2.6.0-dev**. Compatibility with other OrcaSlicer versions has not yet been fully verified. The plugin can create and update OrcaSlicer filament presets.
-
-**!! You should create a full backup of your OrcaSlicer profile before testing imports, synchronization, cleanup, or restoration !!**
+> This is a development prerelease with limited testing.
+>## **Compatibility**
+>- Windows 11, OrcaSlicer 2.6.0-dev: v1.0.84 local installation and settings retention tested.
+>- Ubuntu Desktop 26.04, OrcaSlicer 2.5.4 Flatpak: v1.0.84 local installation,
+>  SpoolMan connection, preset import, settings persistence, and linked-profile
+>  discovery tested.
+>- Native Linux and macOS: configuration path handling implemented but not yet
+>  verified by live installation testing.
+>- Plugin Hub installation on Linux remains to be verified after publishing.
+>Compatibility with other OrcaSlicer versions has not yet been fully verified. The plugin can create and update OrcaSlicer filament presets.
+>### **!! You should create a full backup of your OrcaSlicer profile before testing imports, synchronization, cleanup, or restoration !!**
 
 [Installation Guide](INSTALLATION.md) | [Configuration Guide](CONFIGURATION.md) | [Field Mappings](FIELD_MAPPINGS.md) | [Backup and Restore](BACKUP_AND_RESTORE.md) | [Troubleshooting](TROUBLESHOOTING.md) | [Contributing](CONTRIBUTING.md) | [Changelog](CHANGELOG.md)
 
@@ -54,16 +62,16 @@ An OrcaSlicer plugin that reads SpoolMan inventory and creates or maintains Orca
 
 It is recommended to use the Orca Cloud plugin: https://cloud.orcaslicer.com/p/4e00554f8f78
 
-You must be using a build that supports plugins (currently the nightly builds)
+You must be using a build that supports plugins.
 
 https://www.orcaslicer.com/download/
 
 ## Alternative Manual Download and Installation
 
-1. Download `spoolman_plugin_win_x86_64.py` from the [GitHub Releases page](https://github.com/StodgyWaif/orcaslicer-spoolman-plugin/releases).
+1. Download `spoolman_plugin_any.py` from the [GitHub Releases page](https://github.com/StodgyWaif/orcaslicer-spoolman-plugin/releases).
 2. Open OrcaSlicer's **Plugins** window.
 3. Select **Install local plugin**.
-4. Choose `spoolman_plugin_win_x86_64.py`.
+4. Choose `spoolman_plugin_any.py`.
 5. Fully restart OrcaSlicer.
 6. Open **SpoolMan Importer > Settings**.
 
@@ -96,7 +104,7 @@ https://www.orcaslicer.com/download/
 ## Requirements
 
 - A compatible OrcaSlicer build with Python plugin support.
-- Tested development environment: **OrcaSlicer 2.5.0-dev**.
+- Tested development environment: **OrcaSlicer 2.6.0-dev**.
 - A reachable SpoolMan server.
 - Permission to write to the selected OrcaSlicer user filament-preset folder.
 
