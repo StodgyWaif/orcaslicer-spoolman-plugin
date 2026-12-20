@@ -2,11 +2,11 @@
 
 ## Compatibility Note
 
-The current development build was tested on **OrcaSlicer 2.5.0-dev**. When reporting a problem from another OrcaSlicer build, include the complete OrcaSlicer version and whether the plugin was installed locally or through Plugin Hub.
+The current development build was tested on **OrcaSlicer 2.6.0-dev**. When reporting a problem from another OrcaSlicer build, include the complete OrcaSlicer version and whether the plugin was installed locally or through Plugin Hub.
 
 ## Plugin Does Not Load
 
-- Confirm the file is named `spoolman_plugin_win_x86_64.py`.
+- Confirm the file is named `spoolman_plugin_any.py`.
 - Fully restart OrcaSlicer.
 - Review the plugin Diagnostics tab.
 - Reinstall the last confirmed release asset.
@@ -25,7 +25,8 @@ The current development build was tested on **OrcaSlicer 2.5.0-dev**. When repor
 - Confirm the configured value is the SpoolMan base URL.
 - Check protocol, hostname, port, reverse proxy, and firewall rules.
 - Do not append `/api/v1/spool`.
-- Confirm the URL opens from the same computer.
+- Direct SpoolMan installations normally listen on port 7912. Depending on your configuration you may try port 80 (HTTP) or 443 (HTTPS) instead.
+- Confirm the complete URL works in a browser on the same computer. Ping success does not prove that the web service port is accepting connections.
 
 ## SpoolMan Tab Shows an Error
 
@@ -54,6 +55,13 @@ The current development build was tested on **OrcaSlicer 2.5.0-dev**. When repor
 - Confirm the folder exists and is writable.
 - Avoid selecting a system preset folder.
 - Re-run folder detection and diagnostics.
+- On Windows, look for C:\Users\%username%\AppData\Roaming\OrcaSlicer\user\
+- On Flatpak, check
+  ~/.var/app/com.orcaslicer.OrcaSlicer/config/OrcaSlicer/user
+- On native Linux, the usual location is ~/.config/OrcaSlicer/user
+- On macOS, the usual location is ~/Library/Application Support/OrcaSlicer/user
+- These are defaults; the active plugin installation path can determine the
+  actual OrcaSlicer configuration root.
 
 ## Preset Is Missing or Moved
 
