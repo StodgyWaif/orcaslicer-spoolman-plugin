@@ -19283,9 +19283,11 @@ Nothing queued.
 <div
     class="spoolman-connection-note"
     style="margin-top:6px;">
-    Include http:// or https:// and the server port
-    when required. Browser paths, query text, fragments,
-    trailing slashes, and a pasted spool API endpoint
+    SpoolMan normally uses port 7912. For a direct connection,
+    include it in the URL, for example http://192.168.1.100:7912.
+    If using a reverse proxy, enter its configured address instead.
+    Include http:// or https://. Browser paths, query text,
+    fragments, trailing slashes, and a pasted spool API endpoint
     are cleaned automatically.
 </div>
 

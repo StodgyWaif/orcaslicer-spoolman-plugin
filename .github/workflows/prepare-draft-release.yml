@@ -1,0 +1,75 @@
+name: Prepare Draft GitHub Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Three-part version, e.g. 1.0.84 (without v)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: draft-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Verify version, source, and syntax
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python - <<'PYCODE'
+          import ast, os, re
+          from pathlib import Path
+          version = os.environ['REQUESTED_VERSION']
+          if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
+              raise SystemExit('Version must be three numeric parts, e.g. 1.0.84')
+          file = Path('spoolman_plugin_any.py')
+          if not file.is_file():
+              raise SystemExit('Missing spoolman_plugin_any.py in main')
+          tree = ast.parse(file.read_text(encoding='utf-8'))
+          vals = [n.value.value for n in tree.body if isinstance(n, ast.Assign)
+                  and any(isinstance(t, ast.Name) and t.id == 'PLUGIN_VERSION' for t in n.targets)
+                  and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)]
+          if vals != [version]:
+              raise SystemExit(f'PLUGIN_VERSION {vals} does not match {version}')
+          header = file.read_text(encoding='utf-8').split('# ///', 2)[1]
+          if f'version = "{version}"' not in header:
+              raise SystemExit('PEP 723 plugin metadata version does not match')
+          print('Validated version:', version)
+          PYCODE
+          python -m py_compile spoolman_plugin_any.py
+      - name: Verify platform tests
+        run: python tests/test_platform_support.py
+      - name: Check that release tag does not already exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/v${VERSION}" >/dev/null 2>&1; then
+            echo "Tag v${VERSION} already exists; refusing to overwrite it" >&2
+            exit 1
+          fi
+      - name: Create draft release with plugin attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          gh release create "v${VERSION}" spoolman_plugin_any.py \
+            --target "$GITHUB_SHA" \
+            --title "SpoolMan Importer v${VERSION}" \
+            --generate-notes \
+            --draft
+          echo "Draft v${VERSION} created. Review assets and notes before publishing."
