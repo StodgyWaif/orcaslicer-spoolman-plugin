@@ -4,7 +4,7 @@
 # name = "SpoolMan Importer"
 # description = "Import filament presets from SpoolMan"
 # author = ""
-# version = "1.0.84"
+# version = "1.0.85"
 # ///
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ GITHUB_RELEASES_API = "/repos/" + GITHUB_OWNER + "/" + GITHUB_REPOSITORY + "/rel
 ORCASLICER_PLUGIN_HUB_URL = "https://cloud.orcaslicer.com"
 UPDATE_CHECK_TIMEOUT_SECONDS = 10
 
-PLUGIN_VERSION = "1.0.84"
+PLUGIN_VERSION = "1.0.85"
 
 
 def safe_nested_attribute(root, *names):

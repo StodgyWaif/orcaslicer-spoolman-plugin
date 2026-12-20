@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.85
+- Fixed OrcaCloud release publishing to avoid overwriting the checked-out plugin
+  file and use the plugin-specific publishing endpoint.
+- No user-facing plugin behavior changes.
+
 ## 1.0.84
 - Added platform-aware OrcaSlicer configuration directory discovery for
   Windows, Linux, Linux Flatpak, and macOS.
