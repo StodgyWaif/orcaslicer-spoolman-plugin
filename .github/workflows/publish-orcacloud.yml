@@ -3,39 +3,77 @@ name: Publish to OrcaCloud
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Existing published GitHub release tag (for example v1.0.84)'
+        required: true
+        type: string
 
 permissions:
   id-token: write
   contents: read
 
 env:
-  PLUGIN_FILES: "spoolman_plugin_any.py"
+  PLUGIN_FILES: 'spoolman_plugin_any.py'
+  RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+
+concurrency:
+  group: orcacloud-publish-${{ github.event.release.tag_name || inputs.release_tag }}
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download plugin from release assets
-        run: |
-          gh release download "$GITHUB_REF_NAME" \
-            --pattern "$PLUGIN_FILES" \
-            --dir "." \
-            --clobber
+
+      - name: Verify existing published release and asset
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Publish release to OrcaCloud
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          oidc_token="$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=orcacloud" | jq -r .value)"
-          version="${GITHUB_REF_NAME#v}"
-          changelog="$(jq -r '.release.body // ""' "$GITHUB_EVENT_PATH" | head -c 4000)"
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected an existing three-part tag such as v1.0.84, got: $RELEASE_TAG" >&2
+            exit 1
+          fi
+          gh release view "$RELEASE_TAG" --json isDraft,isPrerelease,assets \
+            --jq '{isDraft, isPrerelease, assets: [.assets[].name]}'
+          if [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft')" != 'false' ]]; then
+            echo 'Release is still a draft; refusing to publish to OrcaCloud.' >&2
+            exit 1
+          fi
+          if ! gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | grep -Fxq "$PLUGIN_FILES"; then
+            echo "Release asset $PLUGIN_FILES is missing from $RELEASE_TAG" >&2
+            exit 1
+          fi
+
+      - name: Download plugin from release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          gh release download "$RELEASE_TAG" \
+            --pattern "$PLUGIN_FILES" \
+            --dir release-assets \
+            --clobber
+          test -s "release-assets/$PLUGIN_FILES"
+
+      - name: Publish release to OrcaCloud
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          oidc_token="$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=orcacloud" | jq -er .value)"
+          version="${RELEASE_TAG#v}"
+          changelog="$(gh release view "$RELEASE_TAG" --json body --jq '.body // ""' | head -c 4000)"
           metadata="$(jq -cn --arg version "$version" --arg changelog "$changelog" \
             '{version: $version} + (if $changelog == "" then {} else {changelog: $changelog} end)')"
           args=(-F "metadata=$metadata")
           shopt -s nullglob
-          for file in $PLUGIN_FILES; do
+          for file in release-assets/$PLUGIN_FILES; do
             args+=(-F "files=@$file")
           done
           if [ "${#args[@]}" -eq 1 ]; then
