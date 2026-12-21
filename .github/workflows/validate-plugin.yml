@@ -1,38 +1,85 @@
 name: Validate SpoolMan Importer
+
 on:
   push:
-    branches: [main, "feature/**", "fix/**", develop]
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+      - 'fix/**'
+      - 'release/**'
+      - 'docs/**'
   pull_request:
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify syntax and version
+
+      - name: Verify Python syntax and matching version declarations
+        shell: bash
         run: |
+          set -euo pipefail
           python -m py_compile spoolman_plugin_any.py
           python - <<'PYCODE'
           import ast
+          import re
+          import tomllib
           from pathlib import Path
-          tree = ast.parse(Path('spoolman_plugin_any.py').read_text(encoding='utf-8'))
-          versions = [n.value.value for n in tree.body if isinstance(n, ast.Assign)
-                      and any(isinstance(t, ast.Name) and t.id == 'PLUGIN_VERSION' for t in n.targets)
-                      and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)]
-          assert len(versions) == 1 and versions[0], versions
-          print('Version:', versions[0])
+
+          source = Path('spoolman_plugin_any.py').read_text(encoding='utf-8')
+          tree = ast.parse(source)
+          versions = [
+              node.value.value
+              for node in tree.body
+              if isinstance(node, ast.Assign)
+              and any(isinstance(target, ast.Name) and target.id == 'PLUGIN_VERSION'
+                      for target in node.targets)
+              and isinstance(node.value, ast.Constant)
+              and isinstance(node.value.value, str)
+          ]
+          if len(versions) != 1:
+              raise SystemExit(f'Expected exactly one string PLUGIN_VERSION, found: {versions!r}')
+          version = versions[0]
+          if re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version) is None:
+              raise SystemExit(f'PLUGIN_VERSION must have three numeric parts: {version!r}')
+
+          match = re.search(r'(?ms)^# /// script\s*\n(.*?)^# ///\s*$', source)
+          if not match:
+              raise SystemExit('Missing PEP 723 script metadata block')
+          metadata_text = '\n'.join(
+              line.removeprefix('#').lstrip(' ')
+              for line in match.group(1).splitlines()
+          )
+          metadata = tomllib.loads(metadata_text)
+          metadata_version = metadata.get('tool', {}).get('orcaslicer', {}).get('plugin', {}).get('version')
+          if metadata_version != version:
+              raise SystemExit(
+                  f'Version mismatch: PLUGIN_VERSION={version!r}, '
+                  f'plugin metadata version={metadata_version!r}'
+              )
+          print(f'Validated plugin version: {version}')
           PYCODE
+
       - name: Test platform paths and release asset selection
         run: python tests/test_platform_support.py
+
       - name: Upload development artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: spoolman-importer-development-${{ github.run_number }}
           path: spoolman_plugin_any.py
+          if-no-files-found: error
           retention-days: 14
